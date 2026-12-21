@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const screens = ['intro','story','memories','ending'].map($);
 const music = $('backgroundMusic'), photo = $('photo'), video = $('video'), stage = $('stage');
-const BUILD_VERSION = '20261221-2';
+const BUILD_VERSION = '20261221-3';
 let config = {music:'assets/AUDIO-2026-12-21-16-23-53.mp3',photoDuration:5600,musicVolume:.68,videoMusicVolume:.16,items:[]};
 let items = [], index = 0, playing = false, timer = null, musicStarted = false, transitionId = 0, musicFadeTimer = null;
 const TRANSITION_MS = 700;
@@ -14,15 +14,22 @@ function fadeMusicTo(target,duration=2500){
  clearMusicFade();const start=music.volume,startedAt=performance.now();
  musicFadeTimer=setInterval(()=>{const p=Math.min(1,(performance.now()-startedAt)/duration);music.volume=Math.max(0,Math.min(1,start+(target-start)*p));if(p>=1)clearMusicFade();},50);
 }
-function startMusic(){
- if(!config.music||musicStarted)return;musicStarted=true;clearMusicFade();
+function prepareMusic(){
+ if(!config.music)return;
  if(music.getAttribute('src')!==config.music){music.src=config.music;music.load();}
- music.volume=0;
- const skipIntro=()=>{try{if(music.currentTime<3)music.currentTime=3;}catch(e){}};
- if(music.readyState>=1)skipIntro();else music.addEventListener('loadedmetadata',skipIntro,{once:true});
+ const skipOpening=()=>{try{if(music.currentTime<2)music.currentTime=2;}catch(e){}};
+ if(music.readyState>=1)skipOpening();
+ else music.addEventListener('loadedmetadata',skipOpening,{once:true});
+}
+function startMusic(){
+ if(!config.music||musicStarted)return;
+ musicStarted=true;clearMusicFade();prepareMusic();music.volume=0;
+ const skipOpening=()=>{try{if(music.currentTime<2)music.currentTime=2;}catch(e){}};
+ if(music.readyState>=1)skipOpening();
+ else music.addEventListener('loadedmetadata',skipOpening,{once:true});
  const playback=music.play();
- if(playback&&typeof playback.then==='function')playback.then(()=>fadeMusicTo(config.musicVolume)).catch(()=>{musicStarted=false;setStatus('Toque novamente para iniciar a música.');});
- else fadeMusicTo(config.musicVolume);
+ if(playback&&typeof playback.then==='function')playback.then(()=>fadeMusicTo(config.musicVolume,5000)).catch(()=>{musicStarted=false;music.volume=0;setStatus('Toque novamente para iniciar a música.');});
+ else fadeMusicTo(config.musicVolume,5000);
 }
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 function waitForImage(img){
@@ -61,7 +68,7 @@ function previous(){if(!items.length)return;index=Math.max(0,index-1);render();}
 function pause(){playing=false;stopTimer();video.pause();$('playButton').innerHTML='Reproduzir <span>▶</span>';setStatus('Reprodução pausada.');}
 function play(){if(!items.length){$('placeholder').hidden=false;setStatus('Ainda não há fotos ou vídeos cadastrados.');return;}playing=true;$('playButton').innerHTML='Pausar <span>Ⅱ</span>';startMusic();render();setStatus('Revivendo nossa jornada…');}
 async function loadSequence(){
- try{const response=await fetch('assets/manifest.json?build='+BUILD_VERSION+'&t='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();config={...config,...data};items=Array.isArray(config.items)?config.items.filter(x=>x&&x.src&&['photo','video'].includes(x.type)):[];setStatus(items.length+' lembranças carregadas.');}
+ try{const response=await fetch('assets/manifest.json?build='+BUILD_VERSION+'&t='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();config={...config,...data};prepareMusic();items=Array.isArray(config.items)?config.items.filter(x=>x&&x.src&&['photo','video'].includes(x.type)):[];setStatus(items.length+' lembranças carregadas.');}
  catch(e){items=[];setStatus('Não foi possível atualizar as lembranças. Verifique sua conexão e tente novamente.');}
  index=0;await render();
 }
