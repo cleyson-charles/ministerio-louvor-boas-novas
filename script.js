@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const screens = ['intro','story','memories','ending'].map($);
 const music = $('backgroundMusic'), photo = $('photo'), video = $('video'), stage = $('stage');
-const BUILD_VERSION = '20261221-3';
+const BUILD_VERSION = '20261221-4';
 let config = {music:'assets/AUDIO-2026-12-21-16-23-53.mp3',photoDuration:5600,musicVolume:.68,videoMusicVolume:.16,items:[]};
 let items = [], index = 0, playing = false, timer = null, musicStarted = false, transitionId = 0, musicFadeTimer = null;
 const TRANSITION_MS = 700;
@@ -72,7 +72,6 @@ async function loadSequence(){
  catch(e){items=[];setStatus('Não foi possível atualizar as lembranças. Verifique sua conexão e tente novamente.');}
  index=0;await render();
 }
-$('refreshButton').addEventListener('click',()=>{const b=$('refreshButton');b.disabled=true;b.innerHTML='↻ <span>ATUALIZANDO…</span>';window.location.reload();});
 $('startButton').addEventListener('click',()=>{startMusic();showScreen('story');});
 $('continueButton').addEventListener('click',()=>{showScreen('memories');loadSequence();});
 $('prevButton').addEventListener('click',previous);$('nextButton').addEventListener('click',next);
