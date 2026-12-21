@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07172d"><meta name="description" content="Uma jornada de união, amizade, serviço e pertencimento do Ministério de Louvor Boas Novas.">
+  <title>Ministério de Louvor Boas Novas | Nossa Jornada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"><div class="glow"></div><div class="rings"></div><div class="stars" id="stars"></div></div>
+  <main>
+    <section class="screen intro active" id="intro" aria-label="Abertura">
+      <div class="intro-content">
+        <p class="eyebrow">IGREJA BATISTA BOAS NOVAS APRESENTA</p><div class="ornament"><i></i><b>✦</b><i></i></div>
+        <p class="kicker">MINISTÉRIO DE LOUVOR</p><h1>Boas <em>Novas</em></h1>
+        <p class="subtitle">Uma família, uma caminhada, muitas histórias</p>
+        <button class="gold-button" id="startButton">Vamos começar a nossa jornada <span>↗</span></button>
+        <p class="microcopy">PREPARE O CORAÇÃO PARA REVIVER ESSA HISTÓRIA</p>
+      </div><div class="signature">✦ &nbsp; MEMÓRIAS QUE FICAM &nbsp; ✦</div>
+    </section>
+
+    <section class="screen story" id="story" aria-label="Nossa história">
+      <div class="story-card"><p class="eyebrow">LIDERANÇA QUE CAMINHA JUNTO</p><div class="ornament"><i></i><b>✦</b><i></i></div>
+        <h2>Mais que uma equipe.<br><em>Uma só família.</em></h2>
+        <p>O que construímos vai muito além da música. É feito de confiança, cuidado, amizade e da certeza de que ninguém caminha sozinho. Liderar é servir, orientar, incentivar e seguir lado a lado. Cada pessoa tem seu valor, cada voz tem seu lugar e cada momento faz parte da história que estamos construindo juntos.</p>
+        <button class="outline-button" id="continueButton">Reviver nossa jornada <span>→</span></button>
+      </div>
+    </section>
+
+    <section class="screen memories" id="memories" aria-label="Galeria de lembranças">
+      <header class="memory-header"><p class="eyebrow">NOSSA CAMINHADA</p><h2>Momentos que <em>marcaram</em></h2></header>
+      <div class="stage" id="stage">
+        <div class="empty-state" id="placeholder"><div class="sparkle">✦</div><h3>Estamos preparando nossas lembranças</h3><p>As fotos e os vídeos desta jornada aparecerão aqui.</p></div>
+        <img id="photo" alt="Registro do Ministério de Louvor Boas Novas" hidden>
+        <video id="video" playsinline controls preload="metadata" hidden></video>
+        <div class="media-shade"></div><div class="caption" id="caption" aria-live="polite"></div>
+        <div class="loading" id="loading" hidden>CARREGANDO LEMBRANÇA…</div>
+      </div>
+      <div class="controls"><button class="round-button" id="prevButton" aria-label="Lembrança anterior">‹</button><button class="gold-button compact" id="playButton">Reproduzir <span>▶</span></button><button class="round-button" id="nextButton" aria-label="Próxima lembrança">›</button></div>
+      <div class="progress-row"><div class="progress-track"><div id="progress"></div></div><span id="counter">0 / 0</span></div>
+      <p class="keyboard-hint" id="status" aria-live="polite">Nossa história em imagens e momentos.</p>
+    </section>
+
+    <section class="screen ending" id="ending" aria-label="Encerramento"><div class="ending-content">
+      <div class="ornament"><i></i><b>✦</b><i></i></div><p class="kicker">COM GRATIDÃO POR CADA PESSOA</p>
+      <h2>Seguimos <em>juntos.</em></h2><p>Cada pessoa importa. Cada voz tem seu lugar. E essa história continua porque caminhamos lado a lado.</p>
+      <button class="outline-button" id="restartButton">Reviver novamente <span>↻</span></button>
+    </div><div class="signature">IGREJA BATISTA BOAS NOVAS</div></section>
+  </main>
+  <audio id="backgroundMusic" preload="metadata" loop></audio>
+  <script src="script.js"></script>
+</body></html>
