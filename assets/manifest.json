@@ -3,5 +3,230 @@
   "photoDuration": 5600,
   "musicVolume": 0.68,
   "videoMusicVolume": 0.16,
-  "items": []
+  "items": [
+    {
+      "type": "photo",
+      "src": "assets/0b6e76ca-d8b8-4785-bb9f-bef7e9f3a562.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/2f8d1eca-eb8d-4ce3-a78f-b9e29af0f417.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/668BB1ED-45AB-46E6-B86D-5DD8014FF176.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/7ba8724c-155f-4006-add3-f29109e44a1b.jpeg"
+    },
+    {
+      "type": "video",
+      "src": "assets/A9A2CE8E-33F4-451A-8F94-9195B3B08859.mov"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_0124.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_0225_Original.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_0512.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_0513.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_0514.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_0837.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_1321_Original.jpeg"
+    },
+    {
+      "type": "video",
+      "src": "assets/IMG_1575.mov"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_1577.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_1605.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_2329.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_2700.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_2958.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_2962.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_2989.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_3059.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_3141.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_3143.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_3526.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_3539.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_4098.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_4598.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_4739.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_6310.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_6311.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_6314.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_6316.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_6542.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_6569.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_6577.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_6619.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_6811.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_6839.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_7466.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_7685.jpeg"
+    },
+    {
+      "type": "video",
+      "src": "assets/IMG_7828.mov"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_7926.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_8414.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_8415.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_8608.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_8688.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_8711.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_8726.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_8734.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_8806.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_8950.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_9050.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_9051.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_9052.jpeg"
+    },
+    {
+      "type": "video",
+      "src": "assets/IMG_9281.mov"
+    },
+    {
+      "type": "video",
+      "src": "assets/Meu Filme 5.mov"
+    }
+  ]
 }
