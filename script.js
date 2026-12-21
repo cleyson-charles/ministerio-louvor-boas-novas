@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const screens = ['intro','story','memories','ending'].map($);
 const music = $('backgroundMusic'), photo = $('photo'), video = $('video'), stage = $('stage');
-const BUILD_VERSION = '20261221-4';
+const BUILD_VERSION = '20261221-6';
 let config = {music:'assets/AUDIO-2026-12-21-16-23-53.mp3',photoDuration:5600,musicVolume:.68,videoMusicVolume:.16,items:[]};
 let items = [], index = 0, playing = false, timer = null, musicStarted = false, transitionId = 0, musicFadeTimer = null;
 const TRANSITION_MS = 700;
@@ -9,6 +9,8 @@ function showScreen(id){screens.forEach(s=>s.classList.toggle('active',s.id===id
 function setStatus(message){const el=$('status');if(el)el.textContent=message;}
 function updateProgress(){ $('counter').textContent=items.length?`${Math.min(index+1,items.length)} / ${items.length}`:'0 / 0'; $('progress').style.width=items.length?`${((index+1)/items.length)*100}%`:'0%'; }
 function stopTimer(){if(timer){clearTimeout(timer);timer=null;}}
+function resetPhotoTimer(){const bar=$('photoTimer');bar.classList.remove('running','paused');bar.hidden=true;bar.style.removeProperty('--photo-time');$('photoTimerFill').style.animation='none';void $('photoTimerFill').offsetWidth;$('photoTimerFill').style.removeProperty('animation');}
+function startPhotoTimer(duration){const bar=$('photoTimer');resetPhotoTimer();bar.hidden=false;bar.style.setProperty('--photo-time',(duration/1000)+'s');requestAnimationFrame(()=>bar.classList.add('running'));}
 function clearMusicFade(){if(musicFadeTimer){clearInterval(musicFadeTimer);musicFadeTimer=null;}}
 function fadeMusicTo(target,duration=2500){
  clearMusicFade();const start=music.volume,startedAt=performance.now();
@@ -39,7 +41,7 @@ function waitForImage(img){
  });
 }
 async function render(){
- const myTransition=++transitionId;stopTimer();stage.classList.remove('media-in');stage.classList.add('media-out');
+ const myTransition=++transitionId;stopTimer();resetPhotoTimer();stage.classList.remove('media-in');stage.classList.add('media-out');
  $('placeholder').hidden=true;$('caption').textContent='';$('loading').hidden=false;
  video.onended=null;video.pause();
  await wait(TRANSITION_MS);if(myTransition!==transitionId)return;
@@ -61,11 +63,11 @@ async function render(){
  stage.classList.remove('media-out');stage.classList.add('media-in');$('loading').hidden=true;
  if(item.type==='video'){
    video.play().catch(()=>setStatus('Toque no vídeo para iniciar a reprodução.'));
- }else if(playing){timer=setTimeout(next,Number(item.duration)||config.photoDuration);}
+ }else if(playing){const duration=Number(item.duration)||config.photoDuration;startPhotoTimer(duration);timer=setTimeout(next,duration);}
 }
 function next(){if(!items.length)return;if(index<items.length-1){index++;render();}else{pause();showScreen('ending');}}
 function previous(){if(!items.length)return;index=Math.max(0,index-1);render();}
-function pause(){playing=false;stopTimer();video.pause();$('playButton').innerHTML='Reproduzir <span>▶</span>';setStatus('Reprodução pausada.');}
+function pause(){playing=false;stopTimer();$('photoTimer').classList.add('paused');video.pause();$('playButton').innerHTML='Reproduzir <span>▶</span>';setStatus('Reprodução pausada.');}
 function play(){if(!items.length){$('placeholder').hidden=false;setStatus('Ainda não há fotos ou vídeos cadastrados.');return;}playing=true;$('playButton').innerHTML='Pausar <span>Ⅱ</span>';startMusic();render();setStatus('Revivendo nossa jornada…');}
 async function loadSequence(){
  try{const response=await fetch('assets/manifest.json?build='+BUILD_VERSION+'&t='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();config={...config,...data};prepareMusic();items=Array.isArray(config.items)?config.items.filter(x=>x&&x.src&&['photo','video'].includes(x.type)):[];setStatus(items.length+' lembranças carregadas.');}
