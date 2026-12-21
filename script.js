@@ -80,4 +80,5 @@ $('playButton').addEventListener('click',()=>playing?pause():play());
 $('restartButton').addEventListener('click',()=>{pause();index=0;music.pause();music.currentTime=0;musicStarted=false;showScreen('intro');});
 video.addEventListener('error',()=>setStatus('Não foi possível carregar este vídeo. Confira o nome e o formato no manifesto.'));
 document.addEventListener('keydown',e=>{if($('memories').classList.contains('active')){if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')previous();if(e.code==='Space'){e.preventDefault();playing?pause():play();}}});
+prepareMusic();
 loadSequence();
