@@ -18,7 +18,7 @@ function fadeMusicTo(target,duration=3500,pauseAtEnd=false){
    if(progress>=1){clearMusicFade();if(pauseAtEnd){music.pause();music.currentTime=0;musicStarted=false;}}
  },50);
 }
-function setMusicDuck(duck){clearMusicFade();music.volume=duck?config.videoMusicVolume:config.musicVolume;}
+function setMusicDuck(duck){clearMusicFade();music.volume=config.musicVolume;}
 function startMusic(){if(!config.music||musicStarted)return;music.src=config.music;music.volume=0;music.play().then(()=>{musicStarted=true;fadeMusicTo(config.musicVolume,4500);}).catch(()=>setStatus('Toque em reproduzir para iniciar a música.'));}
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 async function render(){
@@ -34,10 +34,10 @@ async function render(){
  if(!items.length){$('loading').hidden=true;$('placeholder').hidden=false;updateProgress();setStatus('As mídias serão exibidas aqui quando forem adicionadas ao arquivo manifest.json.');stage.classList.remove('media-out');return;}
  const item=items[index];$('caption').textContent=item.caption||'';updateProgress();
  if(item.type==='video'){
-   video.src=item.src;video.hidden=false;setMusicDuck(true);
+   video.src=item.src;video.muted=true;video.volume=0;video.hidden=false;setMusicDuck(false);
    video.onended=()=>{setMusicDuck(false);if(playing)next();};
-   video.onplay=()=>setMusicDuck(true);
-   video.onpause=()=>{if(!video.ended)setMusicDuck(false);};
+   video.onplay=()=>setMusicDuck(false);
+   video.onpause=()=>{setMusicDuck(false);};
    video.load();
  }else{
    photo.src=item.src;photo.hidden=false;setMusicDuck(false);
