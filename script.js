@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const screens = ['intro','story','memories','ending'].map($);
 const music = $('backgroundMusic'), photo = $('photo'), video = $('video'), stage = $('stage');
-let config = {music:'assets/audio/musica-fundo.mp3',photoDuration:5600,musicVolume:.68,videoMusicVolume:.16,items:[]};
+let config = {music:'assets/AUDIO-2026-12-21-16-23-53.mp3',photoDuration:5600,musicVolume:.68,videoMusicVolume:.16,items:[]};
 let items = [], index = 0, playing = false, timer = null, musicStarted = false, transitionId = 0, musicFadeTimer = null;
 const TRANSITION_MS = 700;
 function showScreen(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));}
@@ -19,7 +19,7 @@ function fadeMusicTo(target,duration=3500,pauseAtEnd=false){
  },50);
 }
 function setMusicDuck(duck){clearMusicFade();music.volume=config.musicVolume;}
-function startMusic(){if(!config.music||musicStarted)return;music.src=config.music;music.volume=0;music.play().then(()=>{musicStarted=true;fadeMusicTo(config.musicVolume,4500);}).catch(()=>setStatus('Toque em reproduzir para iniciar a música.'));}
+function startMusic(){if(!config.music||musicStarted)return;musicStarted=true;clearMusicFade();if(music.getAttribute('src')!==config.music){music.src=config.music;}music.volume=0;const playback=music.play();if(playback&&typeof playback.then==='function'){playback.then(()=>fadeMusicTo(config.musicVolume,4500)).catch(()=>{musicStarted=false;setStatus('Não foi possível iniciar a música. Toque novamente para tentar.');});}else{fadeMusicTo(config.musicVolume,4500);}}
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 async function render(){
  const myTransition=++transitionId;
@@ -57,7 +57,7 @@ function previous(){if(!items.length)return;index=Math.max(0,index-1);render();}
 function pause(){playing=false;stopTimer();video.pause();$('playButton').innerHTML='Reproduzir <span>▶</span>';setStatus('Reprodução pausada.');}
 function play(){if(!items.length){$('placeholder').hidden=false;setStatus('Ainda não há fotos ou vídeos cadastrados no manifesto.');return;}playing=true;$('playButton').innerHTML='Pausar <span>Ⅱ</span>';startMusic();render();setStatus('Revivendo nossa jornada…');}
 async function loadSequence(){try{const response=await fetch('assets/manifest.json',{cache:'no-store'});if(!response.ok)throw new Error('manifest');const data=await response.json();config={...config,...data};items=Array.isArray(config.items)?config.items.filter(x=>x&&x.src&&['photo','video'].includes(x.type)):[];}catch(e){items=[];setStatus('Não foi possível carregar assets/manifest.json.');}index=0;render();}
-$('startButton').addEventListener('click',()=>{showScreen('story');startMusic();});
+$('startButton').addEventListener('click',()=>{startMusic();showScreen('story');});
 $('continueButton').addEventListener('click',()=>{showScreen('memories');loadSequence();});
 $('prevButton').addEventListener('click',previous);$('nextButton').addEventListener('click',next);
 $('playButton').addEventListener('click',()=>playing?pause():play());
