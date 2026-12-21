@@ -19,7 +19,7 @@ function fadeMusicTo(target,duration=3500,pauseAtEnd=false){
  },50);
 }
 function setMusicDuck(duck){clearMusicFade();music.volume=config.musicVolume;}
-function startMusic(){if(!config.music||musicStarted)return;musicStarted=true;clearMusicFade();if(music.getAttribute('src')!==config.music){music.src=config.music;}music.volume=0;const playback=music.play();if(playback&&typeof playback.then==='function'){playback.then(()=>fadeMusicTo(config.musicVolume,4500)).catch(()=>{musicStarted=false;setStatus('Não foi possível iniciar a música. Toque novamente para tentar.');});}else{fadeMusicTo(config.musicVolume,4500);}}
+function startMusic(){if(!config.music||musicStarted)return;musicStarted=true;clearMusicFade();if(music.getAttribute('src')!==config.music){music.src=config.music;music.load();}music.volume=0;const skipIntro=()=>{try{if(music.currentTime<3)music.currentTime=3;}catch(e){}};if(music.readyState>=1){skipIntro();}else{music.addEventListener('loadedmetadata',skipIntro,{once:true});}const playback=music.play();if(playback&&typeof playback.then==='function'){playback.then(()=>fadeMusicTo(config.musicVolume,2500)).catch(()=>{musicStarted=false;setStatus('Não foi possível iniciar a música. Toque novamente para tentar.');});}else{fadeMusicTo(config.musicVolume,2500);}}
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 async function render(){
  const myTransition=++transitionId;
