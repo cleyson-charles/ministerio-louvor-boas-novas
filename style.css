@@ -4,3 +4,15 @@
 @media(max-width:600px){.eyebrow{font-size:8px;letter-spacing:.2em}.ornament{margin:20px 0}.stage{height:47vh;min-height:215px}.memories{padding-top:6.5vh}.memory-header h2{margin-bottom:16px}.empty-state h3{font-size:28px}.empty-state p{font-size:11px}.controls{margin:14px 0 10px}.signature{font-size:7px}.story-card>p:not(.eyebrow),.ending-content>p:not(.kicker){font-size:12px;line-height:1.8}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 .photo-timer{display:block;width:min(980px,92vw);height:3px;margin:10px 0 0;background:rgba(255,255,255,.14);overflow:hidden;opacity:.9;border-radius:4px}.photo-timer[hidden]{display:none!important}.photo-timer>div{height:100%;width:0;background:var(--organic);border-radius:4px;will-change:width}@media(max-width:600px){.photo-timer{margin-top:8px;height:3px}}
+
+/* Abertura narrativa em cinco momentos */
+.story-card{max-width:760px}
+.story-copy{min-height:210px;display:flex;flex-direction:column;justify-content:center}
+.story-copy h2{font-size:clamp(48px,8vw,84px);line-height:.94;margin:0 0 24px}
+.story-copy p{max-width:570px;margin:0 auto 28px;color:#c0cad5;font-size:15px;line-height:2;font-weight:300}
+.story-progress{display:flex;justify-content:center;gap:8px;margin:0 auto 26px}
+.story-progress i{display:block;width:24px;height:2px;background:rgba(255,255,255,.2);transition:background .5s,width .5s}
+.story-progress i.active{background:var(--organic);width:38px}
+.story-enter{animation:storyReveal .75s ease both}
+@keyframes storyReveal{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(max-width:600px){.story-copy{min-height:235px}.story-copy h2{font-size:clamp(43px,11vw,62px);margin-bottom:20px}.story-copy p{font-size:13px;line-height:1.9}.story-progress{margin-bottom:22px}}
