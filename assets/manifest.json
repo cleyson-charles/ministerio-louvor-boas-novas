@@ -215,6 +215,34 @@
     {
       "type": "video",
       "src": "assets/Meu Filme 5.mov"
+    },
+    {
+      "type": "photo",
+      "src": "assets/0b6e76ca-d8b8-4785-bb9f-bef7e9f3a562.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/2f8d1eca-eb8d-4ce3-a78f-b9e29af0f417.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/3231fb13-12e6-4258-add6-d11329a1479f.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/4436b578-4d49-4231-bb7c-3c9d6fb4f691.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/5e1a5963-8eb1-4cf4-b291-24d75d052ebf.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/ac719c0c-a4b8-4869-8795-948204ca473b.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/e4109b18-c3e9-4ac9-88a8-1c9da60f4d69.jpeg"
     }
   ]
 }
