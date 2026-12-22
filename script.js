@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const screens = ['intro','story','memories','ending'].map($);
 const music = $('backgroundMusic'), photo = $('photo'), video = $('video'), stage = $('stage');
-const BUILD_VERSION = '20261221-7';
+const BUILD_VERSION = '20261222-11';
 let photoProgressInterval = null;
 let config = {music:'assets/AUDIO-2026-12-21-16-23-53.mp3',photoDuration:5600,musicVolume:.68,videoMusicVolume:.16,items:[]};
 let items = [], index = 0, playing = false, timer = null, musicStarted = false, transitionId = 0, musicFadeTimer = null;
@@ -75,11 +75,28 @@ async function loadSequence(){
  catch(e){items=[];setStatus('Não foi possível atualizar as lembranças. Verifique sua conexão e tente novamente.');}
  index=0;await render();
 }
-$('startButton').addEventListener('click',()=>{startMusic();showScreen('story');});
-$('continueButton').addEventListener('click',()=>{showScreen('memories');loadSequence();});
+const storySlides = [
+ {eyebrow:'UMA CAMINHADA, MUITAS HISTÓRIAS',title:'Toda caminhada<br><em>tem uma história.</em>',text:'E a nossa foi construída por pessoas, encontros e momentos que marcaram nossas vidas.'},
+ {eyebrow:'O QUE NOS UNE',title:'Mais que cantar<br><em>e tocar.</em>',text:'Aprendemos a caminhar juntos, a confiar uns nos outros e a entender que cada pessoa tem um lugar especial nessa história.'},
+ {eyebrow:'LIDERANÇA QUE CAMINHA JUNTO',title:'Ninguém precisa<br><em>caminhar sozinho.</em>',text:'Liderar é estar junto: apoiar, cuidar, orientar e incentivar. É seguir lado a lado, celebrando cada conquista e atravessando cada desafio como família.'},
+ {eyebrow:'UMA SÓ FAMÍLIA',title:'Cada pessoa<br><em>faz diferença.</em>',text:'Somos diferentes em nossas histórias, talentos e personalidades, mas compartilhamos algo que nos une: o prazer de servir juntos.'},
+ {eyebrow:'AGORA, VAMOS REVIVER',title:'Essa é a nossa<br><em>história.</em>',text:'Cada imagem guarda um momento. Cada lembrança carrega um pouco de quem somos. Que bom que construímos tudo isso juntos.'}
+];
+let storyIndex=0;
+function showStorySlide(){
+ const s=storySlides[storyIndex];
+ $('storyEyebrow').textContent=s.eyebrow;
+ $('storyTitle').innerHTML=s.title;
+ $('storyText').textContent=s.text;
+ document.querySelectorAll('.story-progress i').forEach((dot,i)=>dot.classList.toggle('active',i<=storyIndex));
+ $('continueButton').innerHTML=storyIndex===storySlides.length-1?'Ver nossa jornada <span>→</span>':'Continuar <span>→</span>';
+ $('storyCopy').classList.remove('story-enter');void $('storyCopy').offsetWidth;$('storyCopy').classList.add('story-enter');
+}
+$('startButton').addEventListener('click',()=>{startMusic();storyIndex=0;showStorySlide();showScreen('story');});
+$('continueButton').addEventListener('click',()=>{if(storyIndex<storySlides.length-1){storyIndex++;showStorySlide();}else{showScreen('memories');loadSequence();}});
 $('prevButton').addEventListener('click',previous);$('nextButton').addEventListener('click',next);
 $('playButton').addEventListener('click',()=>playing?pause():play());
-$('restartButton').addEventListener('click',()=>{pause();index=0;music.pause();music.currentTime=0;musicStarted=false;showScreen('intro');});
+$('restartButton').addEventListener('click',()=>{pause();index=0;music.pause();music.currentTime=0;musicStarted=false;storyIndex=0;showScreen('intro');});
 video.addEventListener('error',()=>setStatus('Não foi possível carregar este vídeo. Confira o nome e o formato no manifesto.'));
 document.addEventListener('keydown',e=>{if($('memories').classList.contains('active')){if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')previous();if(e.code==='Space'){e.preventDefault();playing?pause():play();}}});
 prepareMusic();
