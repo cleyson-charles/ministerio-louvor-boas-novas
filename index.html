@@ -6,7 +6,7 @@
   <title>Ministério de Louvor Boas Novas | Nossa Jornada</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261224-8">
+  <link rel="stylesheet" href="style.css?v=20261224-9">
 </head>
 <body>
   <div class="backdrop" aria-hidden="true"><div class="glow"></div><div class="rings"></div><div class="stars" id="stars"></div></div>
@@ -43,24 +43,26 @@
         <div class="media-shade"></div><div class="caption" id="caption" aria-live="polite"></div>
         <div class="loading" id="loading" hidden>CARREGANDO LEMBRANÇA…</div>
       </div>
-      <div class="photo-timer" id="photoTimer" aria-label="Tempo da foto"><div id="photoTimerFill"></div></div>
-      <div class="controls"><button class="round-button" id="prevButton" aria-label="Lembrança anterior">‹</button><button class="gold-button compact" id="playButton">Reproduzir <span>▶</span></button><button class="round-button" id="nextButton" aria-label="Próxima lembrança">›</button></div>
+      <div class="memories-controls">
+        <div class="photo-timer" id="photoTimer" aria-label="Tempo da foto"><div id="photoTimerFill"></div></div>
+        <div class="controls"><button class="round-button" id="prevButton" aria-label="Lembrança anterior">‹</button><button class="gold-button compact" id="playButton">Reproduzir <span>▶</span></button><button class="round-button" id="nextButton" aria-label="Próxima lembrança">›</button></div>
+        <div class="progress-row"><div class="progress-track"><div id="progress"></div></div><span id="counter">0 / 0</span></div>
+        <p class="keyboard-hint" id="status" aria-live="polite">Nossa história em imagens e momentos.</p>
+      </div>
       <button class="skip-to-thanks" id="skipToThanksButton">Ir para a mensagem especial <span>→</span></button>
-      <div class="progress-row"><div class="progress-track"><div id="progress"></div></div><span id="counter">0 / 0</span></div>
-      <p class="keyboard-hint" id="status" aria-live="polite">Nossa história em imagens e momentos.</p>
     </section>
 
 
     <section class="screen theme-message" id="themeMessage" aria-label="Mensagem sobre a música tema">
       <div class="theme-message-content">
-        <p class="eyebrow">MAIS QUE UMA CANÇÃO</p>
+        <p class="eyebrow">O SIGNIFICADO DA NOSSA TRILHA</p>
         <div class="ornament"><i></i><b>✦</b><i></i></div>
-        <h2>Por que essa música?</h2>
-        <p>Escolhi essa canção porque ela traduz algo que vivemos de verdade: a bondade que nos acompanhou em cada etapa da caminhada.</p>
-        <p>Passamos por momentos, desafios, aprendizados e conquistas. E, em tudo isso, fomos construindo muito mais do que um grupo: construímos confiança, amizade e uma família que aprendeu a caminhar unida.</p>
-        <p>Essa música representa essa história — tudo o que vivemos e tudo o que ainda vamos construir juntos.</p>
-        <h3>Ela também faz parte de nós.</h3>
-        <p class="theme-message-invite">Uma mensagem especial para vocês...</p>
+        <h2>Por que escolhi essa música?</h2>
+        <p>Porque, quando olho para tudo o que vivemos, essa canção traduz o sentimento que fica: a alegria de reconhecer cada passo da nossa caminhada.</p>
+        <p>Ela me faz lembrar dos momentos que compartilhamos, dos desafios que superamos, das conquistas que celebramos e de tudo o que construímos lado a lado.</p>
+        <p>Não é apenas a música desta retrospectiva. É um jeito de lembrar que cada capítulo da nossa história teve valor — e que a caminhada se tornou especial porque foi vivida juntos.</p>
+        <h3 class="theme-quote">“O melhor da nossa história não está apenas no que vivemos, mas em termos vivido tudo isso juntos.”</h3>
+        <p class="theme-message-invite">Agora, quero deixar uma mensagem especial para vocês.</p>
         <button class="outline-button" id="thanksButton">Assistir à mensagem de agradecimento <span>→</span></button>
       </div>
     </section>
@@ -79,5 +81,5 @@
   </main>
   <audio id="backgroundMusic" preload="auto"></audio>
   <audio id="backgroundMusicNext" preload="auto"></audio>
-  <script src="script.js?v=20261224-8"></script>
+  <script src="script.js?v=20261224-9"></script>
 </body></html>
