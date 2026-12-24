@@ -5,7 +5,7 @@ const photo = $('photo'), video = $('video'), stage = $('stage');
 const thanksPlayers = [$('thanksVideoA'), $('thanksVideoB')];
 const thanksParts = ['assets/parte_00.mp4','assets/parte_01.mp4','assets/parte_02.mov','assets/parte_03.mp4','assets/parte_04.mp4','assets/parte_05.mp4','assets/parte_06.mp4'];
 let thanksActiveSlot = 0, thanksClipIndex = -1, thanksTransitionToken = 0;
-const BUILD_VERSION = '20261224-7';
+const BUILD_VERSION = '20261224-8';
 let photoProgressInterval = null;
 let musicCrossfadeTimer = null, musicCrossfading = false, musicTargetVolume = .68;
 const MUSIC_CROSSFADE_MS = 3000, MUSIC_START_OFFSET = 2;
@@ -124,7 +124,8 @@ async function render(){
    video.play().catch(()=>setStatus('Toque no vídeo para iniciar a reprodução.'));
  }else if(playing){const duration=Number(item.duration)||config.photoDuration;startPhotoTimer(duration);timer=setTimeout(next,duration);}
 }
-function next(){if(!items.length)return;if(index<items.length-1){index++;render();}else{pause();showScreen('themeMessage');setStatus('Uma mensagem especial antes do agradecimento.');}}
+function openThemeMessage(){playing=false;stopTimer();resetPhotoTimer();video.pause();$('playButton').innerHTML='Reproduzir <span>▶</span>';showScreen('themeMessage');setStatus('Uma mensagem especial antes do agradecimento.');}
+function next(){if(!items.length)return;if(index<items.length-1){index++;render();}else{openThemeMessage();}}
 async function waitVideoReady(el){
  if(el.readyState>=3)return true;
  return await new Promise(resolve=>{
@@ -203,6 +204,7 @@ function showStorySlide(){
 $('startButton').addEventListener('click',()=>{startMusic();storyIndex=0;showStorySlide();showScreen('story');});
 $('continueButton').addEventListener('click',()=>{if(storyIndex<storySlides.length-1){storyIndex++;showStorySlide();}else{showScreen('memories');loadSequence();}});
 $('thanksButton').addEventListener('click',beginThanksVideo);
+$('skipToThanksButton').addEventListener('click',openThemeMessage);
 $('prevButton').addEventListener('click',previous);$('nextButton').addEventListener('click',next);
 $('playButton').addEventListener('click',()=>playing?pause():play());
 $('restartButton').addEventListener('click',()=>{thanksTransitionToken++;thanksPlayers.forEach(v=>{v.pause();v.hidden=true;v.removeAttribute('src');v.load();});thanksClipIndex=-1;pause();index=0;music.pause();standbyMusic.pause();music.currentTime=0;standbyMusic.currentTime=0;music.volume=0;standbyMusic.volume=0;musicTargetVolume=config.musicVolume;if(musicCrossfadeTimer){clearInterval(musicCrossfadeTimer);musicCrossfadeTimer=null;}musicCrossfading=false;musicStarted=false;storyIndex=0;showScreen('intro');});
