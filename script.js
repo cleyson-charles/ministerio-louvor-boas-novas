@@ -7,7 +7,7 @@ video.removeAttribute('controls');
 const thanksPlayers = [$('thanksVideoA'), $('thanksVideoB')];
 const thanksParts = ['assets/parte_00.mp4','assets/parte_01.mp4','assets/parte_02.mov','assets/parte_03.mp4','assets/parte_04.mp4','assets/parte_05.mp4','assets/parte_06.mp4'];
 let thanksActiveSlot = 0, thanksClipIndex = -1, thanksTransitionToken = 0;
-const BUILD_VERSION = '20261224-21';
+const BUILD_VERSION = '20261224-22';
 let photoProgressInterval = null;
 let musicTargetVolume = .68, thanksAudioMode = false, musicShouldRun = false;
 let musicAudioContext = null, musicSourceNode = null, musicGainNode = null, musicGraphElement = null;
@@ -144,10 +144,12 @@ async function waitVideoReady(el){
  });
 }
 async function loadThanksPart(slot,partIndex){
- const el=thanksPlayers[slot],src=thanksParts[partIndex];
+ // iOS Safari behaves more reliably with one audible video element.
+ const el=thanksPlayers[0],src=thanksParts[partIndex];
  if(!src)return false;
+ thanksPlayers[1].pause();thanksPlayers[1].hidden=true;thanksPlayers[1].removeAttribute('src');thanksPlayers[1].load();
  el.pause();el.onended=null;el.onerror=null;el.hidden=true;el.removeAttribute('src');el.load();
- el.src=src;el.preload='auto';el.playsInline=true;el.load();
+ el.src=src;el.preload='auto';el.playsInline=true;el.setAttribute('playsinline','');el.setAttribute('webkit-playsinline','');el.load();
  return await waitVideoReady(el);
 }
 function keepThemeMusicDuringThanks(){
@@ -172,12 +174,11 @@ async function beginThanksVideo(){
  playThanksCurrent(token);
 }
 async function playThanksCurrent(token=thanksTransitionToken){
- if(music.paused)music.play().catch(()=>{});
- const current=thanksPlayers[thanksActiveSlot],nextIndex=thanksClipIndex+1,nextSlot=1-thanksActiveSlot;
+ keepThemeRunning();
+ const current=thanksPlayers[0];
  current.hidden=false;current.muted=false;current.volume=1;
  current.onended=()=>advanceThanksPart(token);
  current.play().catch(()=>setStatus('Toque no vídeo para iniciar o agradecimento.'));
- if(nextIndex<thanksParts.length)loadThanksPart(nextSlot,nextIndex);
 }
 async function advanceThanksPart(token){
  if(token!==thanksTransitionToken)return;
@@ -186,14 +187,13 @@ async function advanceThanksPart(token){
   thanksPlayers.forEach(v=>{v.pause();v.hidden=true;v.removeAttribute('src');v.load();});
   thanksAudioMode=false;fadeMusicTo(config.musicVolume,2200);showScreen('ending');return;
  }
- const nextSlot=1-thanksActiveSlot,nextVideo=thanksPlayers[nextSlot];
- if(nextVideo.readyState<2){
-  const ready=await waitVideoReady(nextVideo);
-  if(!ready){setStatus('Não foi possível carregar a próxima parte do agradecimento.');return;}
- }
+ const current=thanksPlayers[0];
+ current.pause();current.hidden=true;
+ thanksClipIndex=nextIndex;thanksActiveSlot=0;
+ const ready=await loadThanksPart(0,nextIndex);
  if(token!==thanksTransitionToken)return;
- thanksPlayers[thanksActiveSlot].pause();thanksPlayers[thanksActiveSlot].hidden=true;
- thanksActiveSlot=nextSlot;thanksClipIndex=nextIndex;
+ if(!ready){setStatus('Não foi possível carregar a próxima parte do agradecimento.');return;}
+ keepThemeRunning();
  playThanksCurrent(token);
 }
 function previous(){if(!items.length)return;index=Math.max(0,index-1);render();}
