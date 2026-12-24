@@ -35,3 +35,9 @@
 .theme-message-content h3{font-size:clamp(27px,4vw,38px);font-weight:400;color:var(--organic);margin:25px 0 9px;}
 .theme-message-content .theme-message-invite{letter-spacing:.08em;color:var(--cream);margin-bottom:22px!important;}
 @media(max-width:600px){.theme-message{justify-content:flex-start;padding:7vh 22px 30px;}.theme-message-content .ornament{margin:17px 0;}.theme-message-content h2{font-size:clamp(40px,10vw,56px);margin-bottom:19px;}.theme-message-content>p:not(.eyebrow){font-size:12px;line-height:1.8;margin-bottom:13px;}.theme-message-content h3{margin-top:18px;}}
+
+/* Atalho simples para encerrar a retrospectiva a qualquer momento */
+.skip-to-thanks{margin:2px 0 4px;background:transparent;border:0;color:#aebdca;font:500 9px var(--sans);letter-spacing:.1em;padding:9px 12px;cursor:pointer;opacity:.82;transition:opacity .2s,color .2s;}
+.skip-to-thanks span{color:var(--organic);font-size:15px;margin-left:8px;}
+.skip-to-thanks:hover{opacity:1;color:var(--cream);}
+.theme-message-content>p:not(.eyebrow){max-width:610px;}
