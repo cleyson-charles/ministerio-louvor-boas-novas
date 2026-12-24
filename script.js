@@ -94,6 +94,7 @@ function startMusic(){
  }else keepThemeRunning();
 }
 music.addEventListener('pause',()=>{if(musicShouldRun&&!music.ended)setTimeout(keepThemeRunning,120);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepThemeRunning()});
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 function waitForImage(img){
  return new Promise(resolve=>{if(img.complete&&img.naturalWidth){resolve(true);return;}
@@ -151,12 +152,12 @@ async function loadThanksPart(slot,partIndex){
 }
 function keepThemeMusicDuringThanks(){
  thanksAudioMode=true;musicShouldRun=true;
- rampMusic(config.musicVolume*.012,1200);keepThemeRunning();
+ rampMusic(.012,1200);keepThemeRunning();
 }
 thanksPlayers.forEach(player=>{
  player.addEventListener('play',()=>{
   thanksAudioMode=true;musicShouldRun=true;
-  rampMusic(config.musicVolume*.012,1200);keepThemeRunning();
+  rampMusic(.012,1200);keepThemeRunning();
  });
  player.addEventListener('playing',keepThemeRunning);
 });
