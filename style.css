@@ -55,3 +55,45 @@
 
 .theme-message-content .theme-song-credit{margin-top:-12px!important;margin-bottom:24px!important;color:var(--organic)!important;letter-spacing:.12em;font-size:10px!important;text-transform:uppercase;}
 @media(max-width:600px){.theme-message-content .theme-song-credit{font-size:9px!important;margin-bottom:18px!important;}}
+
+
+/* Refinamento do atalho para a mensagem especial */
+.skip-to-thanks{
+  width:auto;
+  min-width:286px;
+  max-width:82vw;
+  min-height:48px;
+  margin-top:14px;
+  padding:12px 22px;
+  gap:10px;
+  border:1px solid rgba(145,168,143,.58);
+  border-radius:4px;
+  background:rgba(7,23,45,.58);
+  color:var(--cream);
+  font:500 10px var(--sans);
+  letter-spacing:.11em;
+  box-shadow:0 4px 16px rgba(0,0,0,.18);
+  transition:background .22s ease,border-color .22s ease,transform .22s ease;
+}
+.skip-to-thanks span{
+  color:var(--organic);
+  font-size:16px;
+}
+.skip-to-thanks:hover{
+  background:rgba(145,168,143,.12);
+  border-color:rgba(145,168,143,.9);
+  color:var(--cream);
+  filter:none;
+  transform:translateY(-1px);
+}
+@media(max-width:600px){
+  .skip-to-thanks{
+    width:auto;
+    min-width:260px;
+    max-width:84vw;
+    min-height:48px;
+    margin-top:12px;
+    padding:12px 18px;
+    font-size:9px;
+  }
+}
