@@ -16,3 +16,6 @@
 .story-enter{animation:storyReveal .75s ease both}
 @keyframes storyReveal{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @media(max-width:600px){.story-copy{min-height:235px}.story-copy h2{font-size:clamp(43px,11vw,62px);margin-bottom:20px}.story-copy p{font-size:13px;line-height:1.9}.story-progress{margin-bottom:22px}}
+
+/* Troca de fotos mais ágil: fade curto e contínuo */
+.stage img,.stage video{transition:opacity .32s ease;}
