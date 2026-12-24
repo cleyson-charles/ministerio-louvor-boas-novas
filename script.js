@@ -7,7 +7,7 @@ video.removeAttribute('controls');
 const thanksPlayers = [$('thanksVideoA'), $('thanksVideoB')];
 const thanksParts = ['assets/parte_00.mp4','assets/parte_01.mp4','assets/parte_02.mov','assets/parte_03.mp4','assets/parte_04.mp4','assets/parte_05.mp4','assets/parte_06.mp4'];
 let thanksActiveSlot = 0, thanksClipIndex = -1, thanksTransitionToken = 0;
-const BUILD_VERSION = '20261224-18';
+const BUILD_VERSION = '20261224-19';
 let photoProgressInterval = null;
 let musicCrossfadeTimer = null, musicCrossfading = false, musicTargetVolume = .68;
 const MUSIC_CROSSFADE_MS = 3000, MUSIC_START_OFFSET = 2;
@@ -144,16 +144,34 @@ async function loadThanksPart(slot,partIndex){
  el.src=src;el.preload='auto';el.playsInline=true;el.load();
  return await waitVideoReady(el);
 }
+function keepThemeMusicDuringThanks(){
+ const target=config.musicVolume*.08;
+ // Encerra uma troca em andamento para evitar que a faixa ativa seja pausada
+ // justamente quando o vídeo de agradecimento começa.
+ if(musicCrossfadeTimer){clearInterval(musicCrossfadeTimer);musicCrossfadeTimer=null;}
+ musicCrossfading=false;
+ if(music.paused&&!standbyMusic.paused){const previous=music;music=standbyMusic;standbyMusic=previous;}
+ else if(!music.paused&&!standbyMusic.paused&&standbyMusic.volume>music.volume){const previous=music;music=standbyMusic;standbyMusic=previous;}
+ standbyMusic.pause();standbyMusic.volume=0;
+ clearMusicFade();musicStarted=true;musicTargetVolume=target;music.volume=target;
+ // Chama play imediatamente no clique do usuário (importante no Safari/iPhone).
+ const attempt=music.play();
+ if(attempt&&typeof attempt.catch==='function'){
+  attempt.catch(async()=>{
+   try{
+    standbyMusic.currentTime=music.currentTime||MUSIC_START_OFFSET;
+    standbyMusic.volume=target;
+    await standbyMusic.play();
+    const previous=music;music=standbyMusic;standbyMusic=previous;
+    standbyMusic.pause();standbyMusic.volume=0;
+   }catch(e){setStatus('O navegador bloqueou a música de fundo. Toque novamente para tentar.');}
+  });
+ }
+}
 async function beginThanksVideo(){
  const token=++thanksTransitionToken;
  stopTimer();resetPhotoTimer();video.pause();
- // Mantém a música tema ativa durante o vídeo pessoal, inclusive no Safari/iPhone.
- musicStarted=true;
- clearMusicFade();
- musicTargetVolume=config.musicVolume*.08;
- music.volume=Math.min(music.volume||config.musicVolume,config.musicVolume*.08);
- if(music.paused)music.play().catch(()=>setStatus('A música de fundo não conseguiu continuar neste navegador.'));
- fadeMusicTo(config.musicVolume*.08,2500);
+ keepThemeMusicDuringThanks();
  await wait(2500);if(token!==thanksTransitionToken)return;
  showScreen('thanks');thanksClipIndex=0;thanksActiveSlot=0;
  const ready=await loadThanksPart(thanksActiveSlot,0);if(token!==thanksTransitionToken)return;
