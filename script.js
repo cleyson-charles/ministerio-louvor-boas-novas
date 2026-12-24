@@ -2,10 +2,12 @@ const $ = (id) => document.getElementById(id);
 const screens = ['intro','story','memories','themeMessage','thanks','ending'].map($);
 let music = $('backgroundMusic'), standbyMusic = $('backgroundMusicNext');
 const photo = $('photo'), video = $('video'), stage = $('stage');
+video.controls = false;
+video.removeAttribute('controls');
 const thanksPlayers = [$('thanksVideoA'), $('thanksVideoB')];
 const thanksParts = ['assets/parte_00.mp4','assets/parte_01.mp4','assets/parte_02.mov','assets/parte_03.mp4','assets/parte_04.mp4','assets/parte_05.mp4','assets/parte_06.mp4'];
 let thanksActiveSlot = 0, thanksClipIndex = -1, thanksTransitionToken = 0;
-const BUILD_VERSION = '20261224-11';
+const BUILD_VERSION = '20261224-13';
 let photoProgressInterval = null;
 let musicCrossfadeTimer = null, musicCrossfading = false, musicTargetVolume = .68;
 const MUSIC_CROSSFADE_MS = 3000, MUSIC_START_OFFSET = 2;
@@ -121,7 +123,7 @@ async function render(){
  await wait(40);if(myTransition!==transitionId)return;
  stage.classList.remove('media-out');stage.classList.add('media-in');$('loading').hidden=true;
  if(item.type==='video'){
-   video.play().catch(()=>setStatus('Toque no vídeo para iniciar a reprodução.'));
+   video.play().catch(()=>setStatus('Este vídeo não pôde iniciar automaticamente neste navegador.'));
  }else if(playing){const duration=Number(item.duration)||config.photoDuration;startPhotoTimer(duration);timer=setTimeout(next,duration);}
 }
 function openThemeMessage(){playing=false;stopTimer();resetPhotoTimer();video.pause();$('playButton').innerHTML='Reproduzir <span>▶</span>';showScreen('themeMessage');setStatus('Uma mensagem especial antes do agradecimento.');}
