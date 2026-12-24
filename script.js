@@ -7,9 +7,10 @@ video.removeAttribute('controls');
 const thanksPlayers = [$('thanksVideoA'), $('thanksVideoB')];
 const thanksParts = ['assets/parte_00.mp4','assets/parte_01.mp4','assets/parte_02.mov','assets/parte_03.mp4','assets/parte_04.mp4','assets/parte_05.mp4','assets/parte_06.mp4'];
 let thanksActiveSlot = 0, thanksClipIndex = -1, thanksTransitionToken = 0;
-const BUILD_VERSION = '20261224-19';
+const BUILD_VERSION = '20261224-20';
 let photoProgressInterval = null;
 let musicCrossfadeTimer = null, musicCrossfading = false, musicTargetVolume = .68;
+let thanksAudioMode = false, musicAudioContext = null, musicSourceNode = null, musicGainNode = null, musicGraphElement = null;
 const MUSIC_CROSSFADE_MS = 3000, MUSIC_START_OFFSET = 2;
 let config = {music:'assets/AUDIO-2026-12-21-16-23-53.mp3',photoDuration:5600,musicVolume:.68,videoMusicVolume:.16,items:[]};
 let items = [], index = 0, playing = false, timer = null, musicStarted = false, transitionId = 0, musicFadeTimer = null;
@@ -43,8 +44,14 @@ function resetPhotoTimer(){if(photoProgressInterval){clearInterval(photoProgress
 function startPhotoTimer(duration){resetPhotoTimer();const bar=$('photoTimer'),fill=$('photoTimerFill');bar.hidden=false;bar.classList.add('running');const started=performance.now();fill.style.transition='none';fill.style.width='0%';photoProgressInterval=setInterval(()=>{const pct=Math.min(100,((performance.now()-started)/duration)*100);fill.style.width=pct+'%';if(pct>=100){clearInterval(photoProgressInterval);photoProgressInterval=null;}},40);}
 function clearMusicFade(){if(musicFadeTimer){clearInterval(musicFadeTimer);musicFadeTimer=null;}}
 function fadeMusicTo(target,duration=2500){
- musicTargetVolume=target;clearMusicFade();const start=music.volume,startedAt=performance.now();
- musicFadeTimer=setInterval(()=>{const p=Math.min(1,(performance.now()-startedAt)/duration);music.volume=Math.max(0,Math.min(1,start+(target-start)*p));if(p>=1)clearMusicFade();},50);
+ musicTargetVolume=target;clearMusicFade();
+ const useGain=musicGraphElement===music&&musicGainNode;
+ const start=useGain?musicGainNode.gain.value:music.volume,startedAt=performance.now();
+ musicFadeTimer=setInterval(()=>{
+  const p=Math.min(1,(performance.now()-startedAt)/duration),value=Math.max(0,Math.min(1,start+(target-start)*p));
+  if(useGain)musicGainNode.gain.value=value;else music.volume=value;
+  if(p>=1)clearMusicFade();
+ },50);
 }
 function prepareMusic(){
  if(!config.music)return;
@@ -56,7 +63,7 @@ function prepareMusic(){
  else music.addEventListener('loadedmetadata',skipOpening,{once:true});
 }
 async function beginMusicCrossfade(){
- if(musicCrossfading||!musicStarted||music.paused||!Number.isFinite(music.duration))return;
+ if(thanksAudioMode||musicCrossfading||!musicStarted||music.paused||!Number.isFinite(music.duration))return;
  if(music.duration-music.currentTime>MUSIC_CROSSFADE_MS/1000)return;
  musicCrossfading=true;
  const outgoing=music,incoming=standbyMusic;
@@ -146,27 +153,30 @@ async function loadThanksPart(slot,partIndex){
 }
 function keepThemeMusicDuringThanks(){
  const target=config.musicVolume*.08;
- // Encerra uma troca em andamento para evitar que a faixa ativa seja pausada
- // justamente quando o vídeo de agradecimento começa.
+ // Congela a alternância de faixas e mantém a faixa que estava efetivamente tocando.
  if(musicCrossfadeTimer){clearInterval(musicCrossfadeTimer);musicCrossfadeTimer=null;}
- musicCrossfading=false;
+ musicCrossfading=false;thanksAudioMode=true;
  if(music.paused&&!standbyMusic.paused){const previous=music;music=standbyMusic;standbyMusic=previous;}
- else if(!music.paused&&!standbyMusic.paused&&standbyMusic.volume>music.volume){const previous=music;music=standbyMusic;standbyMusic=previous;}
  standbyMusic.pause();standbyMusic.volume=0;
- clearMusicFade();musicStarted=true;musicTargetVolume=target;music.volume=target;
- // Chama play imediatamente no clique do usuário (importante no Safari/iPhone).
+ clearMusicFade();musicStarted=true;musicTargetVolume=target;
+ try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(AudioContextClass){
+   if(!musicAudioContext)musicAudioContext=new AudioContextClass();
+   if(musicGraphElement!==music){
+    musicSourceNode=musicAudioContext.createMediaElementSource(music);
+    musicGainNode=musicAudioContext.createGain();
+    musicSourceNode.connect(musicGainNode);musicGainNode.connect(musicAudioContext.destination);
+    musicGraphElement=music;
+   }
+   music.volume=1;musicGainNode.gain.setValueAtTime(target,musicAudioContext.currentTime);
+   const resumed=musicAudioContext.resume();
+   if(resumed&&typeof resumed.catch==='function')resumed.catch(()=>{});
+  }else{music.volume=target;}
+ }catch(e){music.volume=target;setStatus('O navegador não permitiu misturar as faixas de áudio.');}
+ // A chamada ocorre diretamente no toque do botão, antes de qualquer espera.
  const attempt=music.play();
- if(attempt&&typeof attempt.catch==='function'){
-  attempt.catch(async()=>{
-   try{
-    standbyMusic.currentTime=music.currentTime||MUSIC_START_OFFSET;
-    standbyMusic.volume=target;
-    await standbyMusic.play();
-    const previous=music;music=standbyMusic;standbyMusic=previous;
-    standbyMusic.pause();standbyMusic.volume=0;
-   }catch(e){setStatus('O navegador bloqueou a música de fundo. Toque novamente para tentar.');}
-  });
- }
+ if(attempt&&typeof attempt.catch==='function')attempt.catch(()=>setStatus('O navegador bloqueou a música de fundo. Toque novamente para tentar.'));
 }
 async function beginThanksVideo(){
  const token=++thanksTransitionToken;
