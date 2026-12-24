@@ -1,12 +1,12 @@
 const $ = (id) => document.getElementById(id);
 const screens = ['intro','story','memories','ending'].map($);
 const music = $('backgroundMusic'), photo = $('photo'), video = $('video'), stage = $('stage');
-const BUILD_VERSION = '20261224-3';
+const BUILD_VERSION = '20261224-4';
 let photoProgressInterval = null;
 let config = {music:'assets/AUDIO-2026-12-21-16-23-53.mp3',photoDuration:5600,musicVolume:.68,videoMusicVolume:.16,items:[]};
 let items = [], index = 0, playing = false, timer = null, musicStarted = false, transitionId = 0, musicFadeTimer = null;
 const imageCache = new Map();
-const PRELOAD_AHEAD = 3;
+const PRELOAD_AHEAD = 6;
 function preloadImage(src){
  if(!src)return Promise.resolve(null);
  if(imageCache.has(src))return imageCache.get(src);
@@ -26,7 +26,7 @@ function preloadUpcoming(fromIndex=index){
   if(item.type==='photo'){preloadImage(item.src);queued++;}
  }
 }
-const TRANSITION_MS = 700;
+const TRANSITION_MS = 320;
 function showScreen(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));}
 function setStatus(message){const el=$('status');if(el)el.textContent=message;}
 function updateProgress(){ $('counter').textContent=items.length?`${Math.min(index+1,items.length)} / ${items.length}`:'0 / 0'; $('progress').style.width=items.length?`${((index+1)/items.length)*100}%`:'0%'; }
@@ -64,10 +64,12 @@ function waitForImage(img){
 }
 async function render(){
  const myTransition=++transitionId;stopTimer();resetPhotoTimer();stage.classList.remove('media-in');stage.classList.add('media-out');
- $('placeholder').hidden=true;$('caption').textContent='';$('loading').hidden=false;
+ $('placeholder').hidden=true;$('caption').textContent='';
+ const currentItem=items[index];$('loading').hidden=!currentItem||currentItem.type!=='video';
  video.onended=null;video.pause();
  await wait(TRANSITION_MS);if(myTransition!==transitionId)return;
- video.removeAttribute('src');video.load();photo.removeAttribute('src');photo.hidden=true;video.hidden=true;
+ video.removeAttribute('src');video.load();video.hidden=true;
+ if(currentItem&&currentItem.type==='video'){photo.removeAttribute('src');photo.hidden=true;}
  if(!items.length){$('loading').hidden=true;$('placeholder').hidden=false;updateProgress();setStatus('Nenhuma mídia foi encontrada no manifesto.');stage.classList.remove('media-out');return;}
  const item=items[index];$('caption').textContent=item.caption||'';updateProgress();
  if(item.type==='photo')preloadUpcoming(index);
