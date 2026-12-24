@@ -1,10 +1,31 @@
 const $ = (id) => document.getElementById(id);
 const screens = ['intro','story','memories','ending'].map($);
 const music = $('backgroundMusic'), photo = $('photo'), video = $('video'), stage = $('stage');
-const BUILD_VERSION = '20261222-11';
+const BUILD_VERSION = '20261224-3';
 let photoProgressInterval = null;
 let config = {music:'assets/AUDIO-2026-12-21-16-23-53.mp3',photoDuration:5600,musicVolume:.68,videoMusicVolume:.16,items:[]};
 let items = [], index = 0, playing = false, timer = null, musicStarted = false, transitionId = 0, musicFadeTimer = null;
+const imageCache = new Map();
+const PRELOAD_AHEAD = 3;
+function preloadImage(src){
+ if(!src)return Promise.resolve(null);
+ if(imageCache.has(src))return imageCache.get(src);
+ const promise=new Promise(resolve=>{
+  const img=new Image();img.decoding='async';
+  img.onload=async()=>{try{if(img.decode)await img.decode();}catch(e){}resolve(img);};
+  img.onerror=()=>{imageCache.delete(src);resolve(null);};
+  img.src=src;
+  if(img.complete&&img.naturalWidth)resolve(img);
+ });
+ imageCache.set(src,promise);return promise;
+}
+function preloadUpcoming(fromIndex=index){
+ let queued=0;
+ for(let offset=1;offset<items.length&&queued<PRELOAD_AHEAD;offset++){
+  const item=items[(fromIndex+offset)%items.length];
+  if(item.type==='photo'){preloadImage(item.src);queued++;}
+ }
+}
 const TRANSITION_MS = 700;
 function showScreen(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));}
 function setStatus(message){const el=$('status');if(el)el.textContent=message;}
@@ -49,6 +70,7 @@ async function render(){
  video.removeAttribute('src');video.load();photo.removeAttribute('src');photo.hidden=true;video.hidden=true;
  if(!items.length){$('loading').hidden=true;$('placeholder').hidden=false;updateProgress();setStatus('Nenhuma mídia foi encontrada no manifesto.');stage.classList.remove('media-out');return;}
  const item=items[index];$('caption').textContent=item.caption||'';updateProgress();
+ if(item.type==='photo')preloadUpcoming(index);
  if(item.type==='video'){
    video.muted=true;video.defaultMuted=true;video.volume=0;video.hidden=false;video.src=item.src;video.load();
    video.onended=()=>{if(playing)next();};
@@ -56,7 +78,9 @@ async function render(){
    if(myTransition!==transitionId)return;
    if(!ready){$('loading').hidden=true;setStatus('Não foi possível carregar este vídeo. Confira o formato ou o arquivo.');stage.classList.remove('media-out');return;}
  }else{
-   photo.hidden=false;photo.src=item.src;
+   photo.hidden=false;
+   const cached=await preloadImage(item.src);if(myTransition!==transitionId)return;
+   photo.src=cached?cached.src:item.src;
    const ready=await waitForImage(photo);if(myTransition!==transitionId)return;
    if(!ready){photo.hidden=true;$('loading').hidden=true;setStatus('Uma foto não carregou. Confira o arquivo: '+item.src);stage.classList.remove('media-out');return;}
  }
@@ -71,7 +95,7 @@ function previous(){if(!items.length)return;index=Math.max(0,index-1);render();}
 function pause(){playing=false;stopTimer();if(photoProgressInterval){clearInterval(photoProgressInterval);photoProgressInterval=null;}$('photoTimer').classList.add('paused');video.pause();$('playButton').innerHTML='Reproduzir <span>▶</span>';setStatus('Reprodução pausada.');}
 function play(){if(!items.length){$('placeholder').hidden=false;setStatus('Ainda não há fotos ou vídeos cadastrados.');return;}playing=true;$('playButton').innerHTML='Pausar <span>Ⅱ</span>';startMusic();render();setStatus('Revivendo nossa jornada…');}
 async function loadSequence(){
- try{const response=await fetch('assets/manifest.json?build='+BUILD_VERSION+'&t='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();config={...config,...data};prepareMusic();items=Array.isArray(config.items)?config.items.filter(x=>x&&x.src&&['photo','video'].includes(x.type)):[];setStatus(items.length+' lembranças carregadas.');}
+ try{const response=await fetch('assets/manifest.json?build='+BUILD_VERSION+'&t='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();config={...config,...data};prepareMusic();items=Array.isArray(config.items)?config.items.filter(x=>x&&x.src&&['photo','video'].includes(x.type)):[];setStatus(items.length+' lembranças carregadas.');preloadUpcoming(-1);}
  catch(e){items=[];setStatus('Não foi possível atualizar as lembranças. Verifique sua conexão e tente novamente.');}
  index=0;await render();
 }
