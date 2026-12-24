@@ -1,13 +1,13 @@
 const $ = (id) => document.getElementById(id);
-const screens = ['intro','story','memories','thanks','ending'].map($);
+const screens = ['intro','story','memories','themeMessage','thanks','ending'].map($);
 let music = $('backgroundMusic'), standbyMusic = $('backgroundMusicNext');
 const photo = $('photo'), video = $('video'), stage = $('stage');
 const thanksPlayers = [$('thanksVideoA'), $('thanksVideoB')];
 const thanksParts = ['assets/parte_00.mp4','assets/parte_01.mp4','assets/parte_02.mov','assets/parte_03.mp4','assets/parte_04.mp4','assets/parte_05.mp4','assets/parte_06.mp4'];
 let thanksActiveSlot = 0, thanksClipIndex = -1, thanksTransitionToken = 0;
-const BUILD_VERSION = '20261224-6';
+const BUILD_VERSION = '20261224-7';
 let photoProgressInterval = null;
-let musicCrossfadeTimer = null, musicCrossfading = false;
+let musicCrossfadeTimer = null, musicCrossfading = false, musicTargetVolume = .68;
 const MUSIC_CROSSFADE_MS = 3000, MUSIC_START_OFFSET = 2;
 let config = {music:'assets/AUDIO-2026-12-21-16-23-53.mp3',photoDuration:5600,musicVolume:.68,videoMusicVolume:.16,items:[]};
 let items = [], index = 0, playing = false, timer = null, musicStarted = false, transitionId = 0, musicFadeTimer = null;
@@ -41,7 +41,7 @@ function resetPhotoTimer(){if(photoProgressInterval){clearInterval(photoProgress
 function startPhotoTimer(duration){resetPhotoTimer();const bar=$('photoTimer'),fill=$('photoTimerFill');bar.hidden=false;bar.classList.add('running');const started=performance.now();fill.style.transition='none';fill.style.width='0%';photoProgressInterval=setInterval(()=>{const pct=Math.min(100,((performance.now()-started)/duration)*100);fill.style.width=pct+'%';if(pct>=100){clearInterval(photoProgressInterval);photoProgressInterval=null;}},40);}
 function clearMusicFade(){if(musicFadeTimer){clearInterval(musicFadeTimer);musicFadeTimer=null;}}
 function fadeMusicTo(target,duration=2500){
- clearMusicFade();const start=music.volume,startedAt=performance.now();
+ musicTargetVolume=target;clearMusicFade();const start=music.volume,startedAt=performance.now();
  musicFadeTimer=setInterval(()=>{const p=Math.min(1,(performance.now()-startedAt)/duration);music.volume=Math.max(0,Math.min(1,start+(target-start)*p));if(p>=1)clearMusicFade();},50);
 }
 function prepareMusic(){
@@ -66,8 +66,8 @@ async function beginMusicCrossfade(){
   const startedAt=performance.now();
   musicCrossfadeTimer=setInterval(()=>{
    const p=Math.min(1,(performance.now()-startedAt)/MUSIC_CROSSFADE_MS);
-   outgoing.volume=Math.max(0,config.musicVolume*(1-p));
-   incoming.volume=Math.min(config.musicVolume,config.musicVolume*p);
+   outgoing.volume=Math.max(0,musicTargetVolume*(1-p));
+   incoming.volume=Math.min(musicTargetVolume,musicTargetVolume*p);
    if(p>=1){
     clearInterval(musicCrossfadeTimer);musicCrossfadeTimer=null;
     outgoing.pause();outgoing.currentTime=0;outgoing.volume=0;
@@ -124,7 +124,7 @@ async function render(){
    video.play().catch(()=>setStatus('Toque no vídeo para iniciar a reprodução.'));
  }else if(playing){const duration=Number(item.duration)||config.photoDuration;startPhotoTimer(duration);timer=setTimeout(next,duration);}
 }
-function next(){if(!items.length)return;if(index<items.length-1){index++;render();}else{pause();beginThanksVideo();}}
+function next(){if(!items.length)return;if(index<items.length-1){index++;render();}else{pause();showScreen('themeMessage');setStatus('Uma mensagem especial antes do agradecimento.');}}
 async function waitVideoReady(el){
  if(el.readyState>=3)return true;
  return await new Promise(resolve=>{
@@ -144,7 +144,7 @@ async function loadThanksPart(slot,partIndex){
 async function beginThanksVideo(){
  const token=++thanksTransitionToken;
  stopTimer();resetPhotoTimer();video.pause();
- fadeMusicTo(0,2500);
+ fadeMusicTo(config.musicVolume*.08,2500);
  await wait(2500);if(token!==thanksTransitionToken)return;
  showScreen('thanks');thanksClipIndex=0;thanksActiveSlot=0;
  const ready=await loadThanksPart(thanksActiveSlot,0);if(token!==thanksTransitionToken)return;
@@ -163,7 +163,7 @@ async function advanceThanksPart(token){
  const nextIndex=thanksClipIndex+1;
  if(nextIndex>=thanksParts.length){
   thanksPlayers.forEach(v=>{v.pause();v.hidden=true;v.removeAttribute('src');v.load();});
-  showScreen('ending');return;
+  fadeMusicTo(config.musicVolume,2200);showScreen('ending');return;
  }
  const nextSlot=1-thanksActiveSlot,nextVideo=thanksPlayers[nextSlot];
  if(nextVideo.readyState<2){
@@ -202,9 +202,10 @@ function showStorySlide(){
 }
 $('startButton').addEventListener('click',()=>{startMusic();storyIndex=0;showStorySlide();showScreen('story');});
 $('continueButton').addEventListener('click',()=>{if(storyIndex<storySlides.length-1){storyIndex++;showStorySlide();}else{showScreen('memories');loadSequence();}});
+$('thanksButton').addEventListener('click',beginThanksVideo);
 $('prevButton').addEventListener('click',previous);$('nextButton').addEventListener('click',next);
 $('playButton').addEventListener('click',()=>playing?pause():play());
-$('restartButton').addEventListener('click',()=>{thanksTransitionToken++;thanksPlayers.forEach(v=>{v.pause();v.hidden=true;v.removeAttribute('src');v.load();});thanksClipIndex=-1;pause();index=0;music.pause();standbyMusic.pause();music.currentTime=0;standbyMusic.currentTime=0;music.volume=0;standbyMusic.volume=0;if(musicCrossfadeTimer){clearInterval(musicCrossfadeTimer);musicCrossfadeTimer=null;}musicCrossfading=false;musicStarted=false;storyIndex=0;showScreen('intro');});
+$('restartButton').addEventListener('click',()=>{thanksTransitionToken++;thanksPlayers.forEach(v=>{v.pause();v.hidden=true;v.removeAttribute('src');v.load();});thanksClipIndex=-1;pause();index=0;music.pause();standbyMusic.pause();music.currentTime=0;standbyMusic.currentTime=0;music.volume=0;standbyMusic.volume=0;musicTargetVolume=config.musicVolume;if(musicCrossfadeTimer){clearInterval(musicCrossfadeTimer);musicCrossfadeTimer=null;}musicCrossfading=false;musicStarted=false;storyIndex=0;showScreen('intro');});
 video.addEventListener('error',()=>setStatus('Não foi possível carregar este vídeo. Confira o nome e o formato no manifesto.'));
 document.addEventListener('keydown',e=>{if($('memories').classList.contains('active')){if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')previous();if(e.code==='Space'){e.preventDefault();playing?pause():play();}}});
 prepareMusic();
