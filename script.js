@@ -1,8 +1,11 @@
 const $ = (id) => document.getElementById(id);
 const screens = ['intro','story','memories','ending'].map($);
-const music = $('backgroundMusic'), photo = $('photo'), video = $('video'), stage = $('stage');
-const BUILD_VERSION = '20261224-4';
+let music = $('backgroundMusic'), standbyMusic = $('backgroundMusicNext');
+const photo = $('photo'), video = $('video'), stage = $('stage');
+const BUILD_VERSION = '20261224-5';
 let photoProgressInterval = null;
+let musicCrossfadeTimer = null, musicCrossfading = false;
+const MUSIC_CROSSFADE_MS = 3000, MUSIC_START_OFFSET = 2;
 let config = {music:'assets/AUDIO-2026-12-21-16-23-53.mp3',photoDuration:5600,musicVolume:.68,videoMusicVolume:.16,items:[]};
 let items = [], index = 0, playing = false, timer = null, musicStarted = false, transitionId = 0, musicFadeTimer = null;
 const imageCache = new Map();
@@ -40,11 +43,37 @@ function fadeMusicTo(target,duration=2500){
 }
 function prepareMusic(){
  if(!config.music)return;
- if(music.getAttribute('src')!==config.music){music.src=config.music;music.load();}
- const skipOpening=()=>{try{if(music.currentTime<2)music.currentTime=2;}catch(e){}};
+ [music,standbyMusic].forEach(audio=>{
+  if(audio.getAttribute('src')!==config.music){audio.src=config.music;audio.load();}
+ });
+ const skipOpening=()=>{try{if(music.currentTime<MUSIC_START_OFFSET)music.currentTime=MUSIC_START_OFFSET;}catch(e){}};
  if(music.readyState>=1)skipOpening();
  else music.addEventListener('loadedmetadata',skipOpening,{once:true});
 }
+async function beginMusicCrossfade(){
+ if(musicCrossfading||!musicStarted||music.paused||!Number.isFinite(music.duration))return;
+ if(music.duration-music.currentTime>MUSIC_CROSSFADE_MS/1000)return;
+ musicCrossfading=true;
+ const outgoing=music,incoming=standbyMusic;
+ try{
+  if(incoming.readyState<1)await new Promise(resolve=>incoming.addEventListener('loadedmetadata',resolve,{once:true}));
+  incoming.currentTime=MUSIC_START_OFFSET;
+  incoming.volume=0;
+  await incoming.play();
+  const startedAt=performance.now();
+  musicCrossfadeTimer=setInterval(()=>{
+   const p=Math.min(1,(performance.now()-startedAt)/MUSIC_CROSSFADE_MS);
+   outgoing.volume=Math.max(0,config.musicVolume*(1-p));
+   incoming.volume=Math.min(config.musicVolume,config.musicVolume*p);
+   if(p>=1){
+    clearInterval(musicCrossfadeTimer);musicCrossfadeTimer=null;
+    outgoing.pause();outgoing.currentTime=0;outgoing.volume=0;
+    music=incoming;standbyMusic=outgoing;musicCrossfading=false;
+   }
+  },40);
+ }catch(e){musicCrossfading=false;incoming.pause();incoming.volume=0;}
+}
+[music,standbyMusic].forEach(audio=>audio.addEventListener('timeupdate',()=>{if(audio===music)beginMusicCrossfade();}));
 function startMusic(){
  if(!config.music||musicStarted)return;
  musicStarted=true;clearMusicFade();prepareMusic();music.volume=0;
@@ -122,7 +151,7 @@ $('startButton').addEventListener('click',()=>{startMusic();storyIndex=0;showSto
 $('continueButton').addEventListener('click',()=>{if(storyIndex<storySlides.length-1){storyIndex++;showStorySlide();}else{showScreen('memories');loadSequence();}});
 $('prevButton').addEventListener('click',previous);$('nextButton').addEventListener('click',next);
 $('playButton').addEventListener('click',()=>playing?pause():play());
-$('restartButton').addEventListener('click',()=>{pause();index=0;music.pause();music.currentTime=0;musicStarted=false;storyIndex=0;showScreen('intro');});
+$('restartButton').addEventListener('click',()=>{pause();index=0;music.pause();standbyMusic.pause();music.currentTime=0;standbyMusic.currentTime=0;music.volume=0;standbyMusic.volume=0;if(musicCrossfadeTimer){clearInterval(musicCrossfadeTimer);musicCrossfadeTimer=null;}musicCrossfading=false;musicStarted=false;storyIndex=0;showScreen('intro');});
 video.addEventListener('error',()=>setStatus('Não foi possível carregar este vídeo. Confira o nome e o formato no manifesto.'));
 document.addEventListener('keydown',e=>{if($('memories').classList.contains('active')){if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')previous();if(e.code==='Space'){e.preventDefault();playing?pause():play();}}});
 prepareMusic();
