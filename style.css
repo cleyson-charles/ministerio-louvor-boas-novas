@@ -97,3 +97,7 @@
     font-size:9px;
   }
 }
+
+
+/* Os vídeos da retrospectiva são exibidos sem interface ou interação na imagem */
+.stage video{pointer-events:none;}
