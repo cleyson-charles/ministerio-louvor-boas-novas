@@ -1,8 +1,11 @@
 const $ = (id) => document.getElementById(id);
-const screens = ['intro','story','memories','ending'].map($);
+const screens = ['intro','story','memories','thanks','ending'].map($);
 let music = $('backgroundMusic'), standbyMusic = $('backgroundMusicNext');
 const photo = $('photo'), video = $('video'), stage = $('stage');
-const BUILD_VERSION = '20261224-5';
+const thanksPlayers = [$('thanksVideoA'), $('thanksVideoB')];
+const thanksParts = ['assets/parte_00.mp4','assets/parte_01.mp4','assets/parte_02.mov','assets/parte_03.mp4','assets/parte_04.mp4','assets/parte_05.mp4','assets/parte_06.mp4'];
+let thanksActiveSlot = 0, thanksClipIndex = -1, thanksTransitionToken = 0;
+const BUILD_VERSION = '20261224-6';
 let photoProgressInterval = null;
 let musicCrossfadeTimer = null, musicCrossfading = false;
 const MUSIC_CROSSFADE_MS = 3000, MUSIC_START_OFFSET = 2;
@@ -121,7 +124,57 @@ async function render(){
    video.play().catch(()=>setStatus('Toque no vídeo para iniciar a reprodução.'));
  }else if(playing){const duration=Number(item.duration)||config.photoDuration;startPhotoTimer(duration);timer=setTimeout(next,duration);}
 }
-function next(){if(!items.length)return;if(index<items.length-1){index++;render();}else{pause();showScreen('ending');}}
+function next(){if(!items.length)return;if(index<items.length-1){index++;render();}else{pause();beginThanksVideo();}}
+async function waitVideoReady(el){
+ if(el.readyState>=3)return true;
+ return await new Promise(resolve=>{
+  const done=ok=>{el.removeEventListener('canplay',onReady);el.removeEventListener('error',onError);clearTimeout(timeout);resolve(ok);};
+  const onReady=()=>done(true),onError=()=>done(false);
+  const timeout=setTimeout(()=>done(el.readyState>=2),18000);
+  el.addEventListener('canplay',onReady,{once:true});el.addEventListener('error',onError,{once:true});
+ });
+}
+async function loadThanksPart(slot,partIndex){
+ const el=thanksPlayers[slot],src=thanksParts[partIndex];
+ if(!src)return false;
+ el.pause();el.onended=null;el.onerror=null;el.hidden=true;el.removeAttribute('src');el.load();
+ el.src=src;el.preload='auto';el.playsInline=true;el.load();
+ return await waitVideoReady(el);
+}
+async function beginThanksVideo(){
+ const token=++thanksTransitionToken;
+ stopTimer();resetPhotoTimer();video.pause();
+ fadeMusicTo(0,2500);
+ await wait(2500);if(token!==thanksTransitionToken)return;
+ showScreen('thanks');thanksClipIndex=0;thanksActiveSlot=0;
+ const ready=await loadThanksPart(thanksActiveSlot,0);if(token!==thanksTransitionToken)return;
+ if(!ready){setStatus('Não foi possível carregar a primeira parte do vídeo de agradecimento.');return;}
+ playThanksCurrent(token);
+}
+async function playThanksCurrent(token=thanksTransitionToken){
+ const current=thanksPlayers[thanksActiveSlot],nextIndex=thanksClipIndex+1,nextSlot=1-thanksActiveSlot;
+ current.hidden=false;current.muted=false;current.volume=1;
+ current.onended=()=>advanceThanksPart(token);
+ current.play().catch(()=>setStatus('Toque no vídeo para iniciar o agradecimento.'));
+ if(nextIndex<thanksParts.length)loadThanksPart(nextSlot,nextIndex);
+}
+async function advanceThanksPart(token){
+ if(token!==thanksTransitionToken)return;
+ const nextIndex=thanksClipIndex+1;
+ if(nextIndex>=thanksParts.length){
+  thanksPlayers.forEach(v=>{v.pause();v.hidden=true;v.removeAttribute('src');v.load();});
+  showScreen('ending');return;
+ }
+ const nextSlot=1-thanksActiveSlot,nextVideo=thanksPlayers[nextSlot];
+ if(nextVideo.readyState<2){
+  const ready=await waitVideoReady(nextVideo);
+  if(!ready){setStatus('Não foi possível carregar a próxima parte do agradecimento.');return;}
+ }
+ if(token!==thanksTransitionToken)return;
+ thanksPlayers[thanksActiveSlot].pause();thanksPlayers[thanksActiveSlot].hidden=true;
+ thanksActiveSlot=nextSlot;thanksClipIndex=nextIndex;
+ playThanksCurrent(token);
+}
 function previous(){if(!items.length)return;index=Math.max(0,index-1);render();}
 function pause(){playing=false;stopTimer();if(photoProgressInterval){clearInterval(photoProgressInterval);photoProgressInterval=null;}$('photoTimer').classList.add('paused');video.pause();$('playButton').innerHTML='Reproduzir <span>▶</span>';setStatus('Reprodução pausada.');}
 function play(){if(!items.length){$('placeholder').hidden=false;setStatus('Ainda não há fotos ou vídeos cadastrados.');return;}playing=true;$('playButton').innerHTML='Pausar <span>Ⅱ</span>';startMusic();render();setStatus('Revivendo nossa jornada…');}
