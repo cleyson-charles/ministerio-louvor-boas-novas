@@ -204,7 +204,7 @@ $('startButton').addEventListener('click',()=>{startMusic();storyIndex=0;showSto
 $('continueButton').addEventListener('click',()=>{if(storyIndex<storySlides.length-1){storyIndex++;showStorySlide();}else{showScreen('memories');loadSequence();}});
 $('prevButton').addEventListener('click',previous);$('nextButton').addEventListener('click',next);
 $('playButton').addEventListener('click',()=>playing?pause():play());
-$('restartButton').addEventListener('click',()=>{pause();index=0;music.pause();standbyMusic.pause();music.currentTime=0;standbyMusic.currentTime=0;music.volume=0;standbyMusic.volume=0;if(musicCrossfadeTimer){clearInterval(musicCrossfadeTimer);musicCrossfadeTimer=null;}musicCrossfading=false;musicStarted=false;storyIndex=0;showScreen('intro');});
+$('restartButton').addEventListener('click',()=>{thanksTransitionToken++;thanksPlayers.forEach(v=>{v.pause();v.hidden=true;v.removeAttribute('src');v.load();});thanksClipIndex=-1;pause();index=0;music.pause();standbyMusic.pause();music.currentTime=0;standbyMusic.currentTime=0;music.volume=0;standbyMusic.volume=0;if(musicCrossfadeTimer){clearInterval(musicCrossfadeTimer);musicCrossfadeTimer=null;}musicCrossfading=false;musicStarted=false;storyIndex=0;showScreen('intro');});
 video.addEventListener('error',()=>setStatus('Não foi possível carregar este vídeo. Confira o nome e o formato no manifesto.'));
 document.addEventListener('keydown',e=>{if($('memories').classList.contains('active')){if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')previous();if(e.code==='Space'){e.preventDefault();playing?pause():play();}}});
 prepareMusic();
