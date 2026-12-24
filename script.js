@@ -7,7 +7,7 @@ video.removeAttribute('controls');
 const thanksPlayers = [$('thanksVideoA'), $('thanksVideoB')];
 const thanksParts = ['assets/parte_00.mp4','assets/parte_01.mp4','assets/parte_02.mov','assets/parte_03.mp4','assets/parte_04.mp4','assets/parte_05.mp4','assets/parte_06.mp4'];
 let thanksActiveSlot = 0, thanksClipIndex = -1, thanksTransitionToken = 0;
-const BUILD_VERSION = '20261224-17';
+const BUILD_VERSION = '20261224-18';
 let photoProgressInterval = null;
 let musicCrossfadeTimer = null, musicCrossfading = false, musicTargetVolume = .68;
 const MUSIC_CROSSFADE_MS = 3000, MUSIC_START_OFFSET = 2;
@@ -147,6 +147,12 @@ async function loadThanksPart(slot,partIndex){
 async function beginThanksVideo(){
  const token=++thanksTransitionToken;
  stopTimer();resetPhotoTimer();video.pause();
+ // Mantém a música tema ativa durante o vídeo pessoal, inclusive no Safari/iPhone.
+ musicStarted=true;
+ clearMusicFade();
+ musicTargetVolume=config.musicVolume*.08;
+ music.volume=Math.min(music.volume||config.musicVolume,config.musicVolume*.08);
+ if(music.paused)music.play().catch(()=>setStatus('A música de fundo não conseguiu continuar neste navegador.'));
  fadeMusicTo(config.musicVolume*.08,2500);
  await wait(2500);if(token!==thanksTransitionToken)return;
  showScreen('thanks');thanksClipIndex=0;thanksActiveSlot=0;
@@ -155,6 +161,7 @@ async function beginThanksVideo(){
  playThanksCurrent(token);
 }
 async function playThanksCurrent(token=thanksTransitionToken){
+ if(music.paused)music.play().catch(()=>{});
  const current=thanksPlayers[thanksActiveSlot],nextIndex=thanksClipIndex+1,nextSlot=1-thanksActiveSlot;
  current.hidden=false;current.muted=false;current.volume=1;
  current.onended=()=>advanceThanksPart(token);
