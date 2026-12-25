@@ -177,7 +177,8 @@ async function beginThanksVideo(){
  keepThemeMusicDuringThanks();
  await wait(2500);if(token!==thanksTransitionToken)return;
  showScreen('thanks');thanksClipIndex=0;thanksActiveSlot=0;
- const ready=await loadThanksPart(thanksActiveSlot,0);if(token!==thanksTransitionToken)return;
+ let ready=thanksPlayers[0].readyState>=3;
+ if(!ready)ready=await loadThanksPart(thanksActiveSlot,0);if(token!==thanksTransitionToken)return;
  if(!ready){setStatus('Não foi possível carregar a primeira parte do vídeo de agradecimento.');return;}
  playThanksCurrent(token);
 }
