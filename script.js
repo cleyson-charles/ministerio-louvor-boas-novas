@@ -7,7 +7,7 @@ video.removeAttribute('controls');
 const thanksPlayers = [$('thanksVideoA'), $('thanksVideoB')];
 const thanksParts = ['assets/parte_00.mp4','assets/parte_01.mp4','assets/parte_02.mov','assets/parte_03.mp4','assets/parte_04.mp4','assets/parte_05.mp4','assets/parte_06.mp4'];
 let thanksActiveSlot = 0, thanksClipIndex = -1, thanksTransitionToken = 0;
-const BUILD_VERSION = '20261224-22';
+const BUILD_VERSION = '20261225-23';
 let photoProgressInterval = null;
 let musicTargetVolume = .68, thanksAudioMode = false, musicShouldRun = false;
 let musicAudioContext = null, musicSourceNode = null, musicGainNode = null, musicGraphElement = null;
@@ -144,13 +144,21 @@ async function waitVideoReady(el){
  });
 }
 async function loadThanksPart(slot,partIndex){
- // iOS Safari behaves more reliably with one audible video element.
- const el=thanksPlayers[0],src=thanksParts[partIndex];
+ const el=thanksPlayers[slot],src=thanksParts[partIndex];
  if(!src)return false;
- thanksPlayers[1].pause();thanksPlayers[1].hidden=true;thanksPlayers[1].removeAttribute('src');thanksPlayers[1].load();
- el.pause();el.onended=null;el.onerror=null;el.hidden=true;el.removeAttribute('src');el.load();
- el.src=src;el.preload='auto';el.playsInline=true;el.setAttribute('playsinline','');el.setAttribute('webkit-playsinline','');el.load();
+ el.pause();el.onended=null;el.onerror=null;el.hidden=true;
+ el.muted=true;el.volume=0;el.preload='auto';
+ el.playsInline=true;el.setAttribute('playsinline','');el.setAttribute('webkit-playsinline','');
+ el.src=src;el.load();
  return await waitVideoReady(el);
+}
+function preloadNextThanksPart(){
+ const nextIndex=thanksClipIndex+1;
+ if(nextIndex>=thanksParts.length)return;
+ const standbySlot=1-thanksActiveSlot;
+ loadThanksPart(standbySlot,nextIndex).then(ready=>{
+  if(ready&&nextIndex===thanksClipIndex+1) setStatus('Próximo trecho do agradecimento preparado.');
+ });
 }
 function keepThemeMusicDuringThanks(){
  thanksAudioMode=true;musicShouldRun=true;
@@ -175,10 +183,11 @@ async function beginThanksVideo(){
 }
 async function playThanksCurrent(token=thanksTransitionToken){
  keepThemeRunning();
- const current=thanksPlayers[0];
+ const current=thanksPlayers[thanksActiveSlot];
  current.hidden=false;current.muted=false;current.volume=1;
  current.onended=()=>advanceThanksPart(token);
  current.play().catch(()=>setStatus('Toque no vídeo para iniciar o agradecimento.'));
+ preloadNextThanksPart();
 }
 async function advanceThanksPart(token){
  if(token!==thanksTransitionToken)return;
@@ -187,12 +196,16 @@ async function advanceThanksPart(token){
   thanksPlayers.forEach(v=>{v.pause();v.hidden=true;v.removeAttribute('src');v.load();});
   thanksAudioMode=false;fadeMusicTo(config.musicVolume,2200);showScreen('ending');return;
  }
- const current=thanksPlayers[0];
- current.pause();current.hidden=true;
- thanksClipIndex=nextIndex;thanksActiveSlot=0;
- const ready=await loadThanksPart(0,nextIndex);
+ const nextSlot=1-thanksActiveSlot;
+ let ready=thanksPlayers[nextSlot].readyState>=3;
+ if(!ready)ready=await waitVideoReady(thanksPlayers[nextSlot]);
+ if(token!==thanksTransitionToken)return;
+ if(!ready)ready=await loadThanksPart(nextSlot,nextIndex);
  if(token!==thanksTransitionToken)return;
  if(!ready){setStatus('Não foi possível carregar a próxima parte do agradecimento.');return;}
+ thanksPlayers[thanksActiveSlot].pause();
+ thanksPlayers[thanksActiveSlot].hidden=true;
+ thanksActiveSlot=nextSlot;thanksClipIndex=nextIndex;
  keepThemeRunning();
  playThanksCurrent(token);
 }
@@ -200,7 +213,7 @@ function previous(){if(!items.length)return;index=Math.max(0,index-1);render();}
 function pause(){playing=false;stopTimer();if(photoProgressInterval){clearInterval(photoProgressInterval);photoProgressInterval=null;}$('photoTimer').classList.add('paused');video.pause();$('playButton').innerHTML='Reproduzir <span>▶</span>';setStatus('Reprodução pausada.');}
 function play(){if(!items.length){$('placeholder').hidden=false;setStatus('Ainda não há fotos ou vídeos cadastrados.');return;}playing=true;$('playButton').innerHTML='Pausar <span>Ⅱ</span>';startMusic();render();setStatus('Revivendo nossa jornada…');}
 async function loadSequence(){
- try{const response=await fetch('assets/manifest.json?build='+BUILD_VERSION+'&t='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();config={...config,...data};prepareMusic();items=Array.isArray(config.items)?config.items.filter(x=>x&&x.src&&['photo','video'].includes(x.type)):[];setStatus(items.length+' lembranças carregadas.');preloadUpcoming(-1);}
+ try{const response=await fetch('assets/manifest.json?build='+BUILD_VERSION+'&t='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();config={...config,...data};prepareMusic();loadThanksPart(0,0);items=Array.isArray(config.items)?config.items.filter(x=>x&&x.src&&['photo','video'].includes(x.type)):[];setStatus(items.length+' lembranças carregadas.');preloadUpcoming(-1);}
  catch(e){items=[];setStatus('Não foi possível atualizar as lembranças. Verifique sua conexão e tente novamente.');}
  index=0;await render();
 }
