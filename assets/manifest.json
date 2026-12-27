@@ -98,22 +98,6 @@
     },
     {
       "type": "photo",
-      "src": "assets/IMG_3786.jpeg"
-    },
-    {
-      "type": "photo",
-      "src": "assets/IMG_3787.jpeg"
-    },
-    {
-      "type": "photo",
-      "src": "assets/IMG_3788.jpeg"
-    },
-    {
-      "type": "photo",
-      "src": "assets/IMG_3789.jpeg"
-    },
-    {
-      "type": "photo",
       "src": "assets/IMG_4098.jpeg"
     },
     {
@@ -213,6 +197,10 @@
       "src": "assets/IMG_9281.mov"
     },
     {
+      "type": "video",
+      "src": "assets/Meu Filme 5.mov"
+    },
+    {
       "type": "photo",
       "src": "assets/IMG_3786.jpeg"
     },
@@ -227,10 +215,6 @@
     {
       "type": "photo",
       "src": "assets/IMG_3789.jpeg"
-    },
-    {
-      "type": "video",
-      "src": "assets/Meu Filme 5.mov"
     },
     {
       "type": "photo",
