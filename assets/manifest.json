@@ -98,6 +98,22 @@
     },
     {
       "type": "photo",
+      "src": "assets/IMG_3786.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_3787.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_3788.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/IMG_3789.jpeg"
+    },
+    {
+      "type": "photo",
       "src": "assets/IMG_4098.jpeg"
     },
     {
@@ -227,6 +243,10 @@
     {
       "type": "photo",
       "src": "assets/d2ad1d96-dde1-43c1-8b21-8c8ca085cf20.jpeg"
+    },
+    {
+      "type": "photo",
+      "src": "assets/5f4c8273-67ee-4e77-ae75-0c179883512d.jpeg"
     }
   ]
 }
