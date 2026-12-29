@@ -7,7 +7,7 @@ video.removeAttribute('controls');
 const thanksPlayers = [$('thanksVideoA'), $('thanksVideoB')];
 const thanksParts = ['assets/parte_00.mp4','assets/parte_01.mp4','assets/parte_02.mov','assets/parte_03.mp4','assets/parte_04.mp4','assets/parte_05.mp4','assets/parte_06.mp4'];
 let thanksActiveSlot = 0, thanksClipIndex = -1, thanksTransitionToken = 0;
-const BUILD_VERSION = '20261227-27';
+const BUILD_VERSION = '20261228-28';
 let photoProgressInterval = null;
 let musicTargetVolume = .68, thanksAudioMode = false, musicShouldRun = false;
 let musicAudioContext = null, musicSourceNode = null, musicGainNode = null, musicGraphElement = null;
